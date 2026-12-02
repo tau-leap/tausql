@@ -49,13 +49,29 @@ ATTACH 'quack:localhost' AS tausql;
 SHOW ALL TABLES;
 ```
 
-5. Query as needed (example):
+5. Inspect schemas/tables, then query.
+
+App-local tables:
 
 ```sql
 SELECT * FROM tausql.main.<table_name> LIMIT 20;
 ```
 
-On-device `.duckdb` files opened in TauSQL may appear as **additional catalogs** on the same server. Discover them with `SHOW ALL TABLES` and query with qualified names the same way.
+On-device `.duckdb` files opened in TauSQL are attached on the server by file stem
+(e.g. `sample.duckdb` → `sample`). Over Quack, that catalog is exposed as a nested
+schema under the attach alias, so tables live under `<stem>.main`:
+
+```sql
+USE tausql;
+SHOW TABLES FROM sample.main;
+SELECT * FROM sample.main.<table_name> LIMIT 20;
+-- fully qualified:
+SELECT * FROM tausql.sample.main.<table_name> LIMIT 20;
+-- example:
+SELECT * FROM tausql.sample.main.yellow_tripdatas LIMIT 20;
+```
+
+Do not use `tausql.main.<file_stem>` for file DBs — that looks in the app-local `main`, not the nested file catalog.
 
 ## Constraints
 
